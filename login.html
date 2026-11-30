@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin Sign In | Jugnu Salon Kohat</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233D0910'/%3E%3Ctext x='50%25' y='58%25' font-family='Georgia,serif' font-size='34' fill='%23D88C9A' text-anchor='middle' dominant-baseline='middle'%3EJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bellefair&family=Jost:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body class="am-auth">
+
+<div class="auth">
+  <aside class="auth-brand">
+    <div>
+      <a class="logo" href="/">Jugnu <em>Salon</em><small>Kohat · Owner Dashboard</small></a>
+    </div>
+    <div>
+      <h2>Your salon,<br><i>in your hands.</i></h2>
+      <ul class="pts">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6 12-12-1.4-1.4z"/></svg><span>Update headings, photos and videos on the live website</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6 12-12-1.4-1.4z"/></svg><span>Manage services, prices, packages and the booking menu</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6 12-12-1.4-1.4z"/></svg><span>Refresh the gallery, TikTok reels and client reviews</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6 12-12-1.4-1.4z"/></svg><span>Safe drafts — preview first, then publish when you are ready</span></li>
+      </ul>
+    </div>
+    <p class="foot">Private area · authorised staff only</p>
+  </aside>
+
+  <main class="auth-panel">
+    <div class="auth-card">
+      <span class="k" id="authKicker">Owner Access</span>
+      <h1 id="authTitle">Welcome back</h1>
+      <p class="a-sub" id="authSub">Sign in to manage the Jugnu Salon Kohat website.</p>
+      <div class="a-msg" id="authMsg" role="alert"></div>
+      <form class="a-form" id="authForm" novalidate>
+        <label class="a-field">
+          <span class="lbl">Email address</span>
+          <input type="email" id="fEmail" autocomplete="username" required>
+        </label>
+        <label class="a-field">
+          <span class="lbl">Password</span>
+          <input type="password" id="fPass" autocomplete="current-password" required>
+        </label>
+        <label class="a-field" id="fConfirmWrap" hidden>
+          <span class="lbl">Confirm password</span>
+          <input type="password" id="fPass2" autocomplete="new-password">
+        </label>
+        <button class="a-btn primary" id="authSubmit" type="submit">Sign In</button>
+      </form>
+      <div class="auth-links">
+        <button type="button" id="forgotLink">Forgot password?</button>
+        <a href="/" id="siteLink">Back to website</a>
+      </div>
+      <p class="auth-note" id="authNote">Only the salon owner should sign in here. All changes are stored on this website’s own server.</p>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var mode = 'login';
+  var msg = document.getElementById('authMsg');
+  var form = document.getElementById('authForm');
+  var kicker = document.getElementById('authKicker');
+  var title = document.getElementById('authTitle');
+  var sub = document.getElementById('authSub');
+  var email = document.getElementById('fEmail');
+  var pass = document.getElementById('fPass');
+  var pass2 = document.getElementById('fPass2');
+  var confirmWrap = document.getElementById('fConfirmWrap');
+  var submit = document.getElementById('authSubmit');
+  var forgot = document.getElementById('forgotLink');
+  var note = document.getElementById('authNote');
+
+  function show(type, text) {
+    msg.className = 'a-msg' + (text ? ' ' + type : '');
+    msg.textContent = text || '';
+  }
+  function setMode(m) {
+    mode = m;
+    show('', '');
+    pass2.value = '';
+    if (m === 'forgot') {
+      kicker.textContent = 'Password help';
+      title.textContent = 'Reset your password';
+      sub.textContent = 'Enter the admin email and we will generate a secure reset link.';
+      confirmWrap.hidden = true;
+      pass.parentElement.hidden = true;
+      submit.textContent = 'Send Reset Link';
+      forgot.textContent = 'Back to sign in';
+      note.textContent = 'For your security, no one is told whether an email is registered.';
+    } else {
+      pass.parentElement.hidden = false;
+      confirmWrap.hidden = m !== 'setup';
+      submit.textContent = m === 'setup' ? 'Create Admin Account' : 'Sign In';
+      forgot.textContent = 'Forgot password?';
+      if (m === 'setup') {
+        kicker.textContent = 'First-time setup';
+        title.textContent = 'Create the admin account';
+        sub.textContent = 'This is the first visit, so set up the one owner account for this website.';
+        pass.setAttribute('autocomplete', 'new-password');
+        note.textContent = 'Choose a strong password (at least 8 characters). You can change it later in Settings.';
+      } else {
+        kicker.textContent = 'Owner Access';
+        title.textContent = 'Welcome back';
+        sub.textContent = 'Sign in to manage the Jugnu Salon Kohat website.';
+        pass.setAttribute('autocomplete', 'current-password');
+        note.textContent = 'Only the salon owner should sign in here. All changes are stored on this website’s own server.';
+      }
+    }
+  }
+
+  function post(url, body) {
+    return fetch(url, {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok) throw new Error(d.error || 'Something went wrong. Please try again.');
+        return d;
+      });
+    });
+  }
+
+  fetch('/api/auth/status', { credentials: 'same-origin', cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d.needsSetup) setMode('setup');
+      else setMode('login');
+    })
+    .catch(function () {
+      show('err', 'Could not reach the website server. Make sure it is running, then reload this page.');
+    });
+
+  forgot.addEventListener('click', function () {
+    setMode(mode === 'forgot' ? 'login' : 'forgot');
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    show('', '');
+    if (mode === 'forgot') {
+      if (!email.value.trim()) return show('err', 'Please enter the admin email address.');
+      submit.disabled = true;
+      post('/api/auth/forgot', { email: email.value.trim() })
+        .then(function (d) {
+          show('info', d.delivered
+            ? 'If that email matches the admin account, a reset link has been generated. For now the server saves it in data/reset-link.txt and prints it in the server console — email sending is not configured yet. The link is valid for 1 hour.'
+            : 'If that email matches the admin account, a reset link has been generated. Check the server console or data/reset-link.txt (email sending is not configured yet).');
+        })
+        .catch(function (err) { show('err', err.message); })
+        .finally(function () { submit.disabled = false; });
+      return;
+    }
+    if (!email.value.trim()) return show('err', 'Please enter your email address.');
+    if (!pass.value) return show('err', 'Please enter your password.');
+    if (mode === 'setup') {
+      if (pass.value.length < 8) return show('err', 'Password must be at least 8 characters.');
+      if (pass.value !== pass2.value) return show('err', 'The two passwords do not match.');
+    }
+    submit.disabled = true;
+    var url = mode === 'setup' ? '/api/auth/setup' : '/api/auth/login';
+    post(url, { email: email.value.trim(), password: pass.value })
+      .then(function () { location.href = '/admin/dashboard'; })
+      .catch(function (err) { show('err', err.message); })
+      .finally(function () { submit.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>

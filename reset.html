@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Reset Password | Jugnu Salon Kohat</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233D0910'/%3E%3Ctext x='50%25' y='58%25' font-family='Georgia,serif' font-size='34' fill='%23D88C9A' text-anchor='middle' dominant-baseline='middle'%3EJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bellefair&family=Jost:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<main class="reset-wrap">
+  <div class="auth-card">
+    <span class="k">Owner Dashboard</span>
+    <h1 id="rTitle">Choose a new password</h1>
+    <p class="a-sub" id="rSub">Set a new password for the Jugnu Salon Kohat admin account.</p>
+    <div class="a-msg" id="rMsg" role="alert"></div>
+    <form class="a-form" id="rForm" novalidate>
+      <label class="a-field">
+        <span class="lbl">New password</span>
+        <input type="password" id="rPass" autocomplete="new-password" required>
+      </label>
+      <label class="a-field">
+        <span class="lbl">Confirm new password</span>
+        <input type="password" id="rPass2" autocomplete="new-password" required>
+      </label>
+      <button class="a-btn primary" id="rSubmit" type="submit">Save New Password</button>
+    </form>
+    <div class="auth-links">
+      <a href="/admin" id="rBack">Back to sign in</a>
+      <a href="/">Website</a>
+    </div>
+    <p class="auth-note">Reset links are valid for 1 hour and can only be used once.</p>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var token = new URLSearchParams(location.search).get('token') || '';
+  var msg = document.getElementById('rMsg');
+  var form = document.getElementById('rForm');
+  var pass = document.getElementById('rPass');
+  var pass2 = document.getElementById('rPass2');
+  var submit = document.getElementById('rSubmit');
+  var title = document.getElementById('rTitle');
+  var sub = document.getElementById('rSub');
+
+  function show(type, text) {
+    msg.className = 'a-msg' + (text ? ' ' + type : '');
+    msg.textContent = text || '';
+  }
+
+  if (!token) {
+    show('err', 'This page needs a reset link. Request one from the sign-in page (“Forgot password?”).');
+    form.hidden = true;
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    show('', '');
+    if (pass.value.length < 8) return show('err', 'Password must be at least 8 characters.');
+    if (pass.value !== pass2.value) return show('err', 'The two passwords do not match.');
+    submit.disabled = true;
+    fetch('/api/auth/reset', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: token, password: pass.value })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok) throw new Error(d.error || 'Could not reset the password.');
+        title.textContent = 'Password updated';
+        sub.textContent = 'You can now sign in to the dashboard with your new password.';
+        form.hidden = true;
+        show('ok', 'Your password has been changed. The reset link can no longer be used.');
+      });
+    }).catch(function (err) {
+      show('err', err.message);
+    }).finally(function () { submit.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>
